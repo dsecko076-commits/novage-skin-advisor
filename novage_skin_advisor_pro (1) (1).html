@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>NovAge Skin Advisor</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    background: #f8f8f8;
+    color: #333;
+}
+.header {
+    background: white;
+    padding: 20px;
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 2px;
+    font-weight: bold;
+    position: relative;
+}
+.header img {
+    position: absolute;
+    left: 20px;
+    top: 15px;
+    width: 100px;
+}
+.container {
+    max-width: 800px;
+    margin: 40px auto;
+    background: white;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+h2 {
+    margin-top: 30px;
+}
+.question {
+    margin-bottom: 20px;
+}
+button {
+    background: black;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+button:hover {
+    opacity: 0.85;
+}
+input[type="file"] {
+    margin-top: 15px;
+}
+#preview {
+    margin-top: 20px;
+    text-align: center;
+}
+#result {
+    margin-top: 30px;
+    padding: 20px;
+    background: #f4f4f4;
+    border-radius: 10px;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+}
+.footer {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 12px;
+    color: gray;
+}
+img {
+    max-width: 100%;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+/* Прогресс-бар */
+#progressContainer {
+    width: 100%;
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 20px;
+    display: none;
+}
+#progressBar {
+    width: 0%;
+    height: 20px;
+    background: linear-gradient(90deg, #ff7f50, #ff1493);
+    text-align: center;
+    color: white;
+    line-height: 20px;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/3/3e/Oriflame_logo.png" alt="Oriflame Logo">
+    NOVAGE SKIN ADVISOR
+</div>
+
+<div class="container">
+
+<h2>1. Тестті өтіңіз</h2>
+
+<div class="question">
+<p>Тері жуудан кейін қалай сезіледі?</p>
+<select id="q1">
+<option value="dry">Құрғақ және тартылған</option>
+<option value="normal">Ыңғайлы</option>
+<option value="combo">T-зонада жылтыр</option>
+<option value="oily">Бет барлық жерде майлы</option>
+</select>
+</div>
+
+<div class="question">
+<p>Бөртпелер қаншалықты жиі пайда болады?</p>
+<select id="q2">
+<option value="dry">Дәлірек ешқашан</option>
+<option value="normal">Кейде</option>
+<option value="combo">T-зонада жиі</option>
+<option value="oily">Өте жиі</option>
+</select>
+</div>
+
+<div class="question">
+<p>Қышу немесе қабыршақтану сезімі бар ма?</p>
+<select id="q3">
+<option value="dry">Иә, жиі</option>
+<option value="normal">Сирек</option>
+<option value="combo">Кейде</option>
+<option value="oily">Мүлде жоқ</option>
+</select>
+</div>
+
+<h2>2. Суретті жүктеңіз</h2>
+<p>Жарық жеткілікті жерде макияжсыз сурет</p>
+<input type="file" accept="image/*" id="photoInput">
+
+<br><br>
+<button onclick="analyze()">Нәтижені алу</button>
+
+<div id="preview"></div>
+
+<!-- Прогресс-бар -->
+<div id="progressContainer">
+    <div id="progressBar">0%</div>
+</div>
+
+<div id="result"></div>
+
+</div>
+
+<div class="footer">
+*Демонстрациялық косметикалық диагностика. Медициналық қорытынды емес.
+</div>
+
+<script>
+function analyze() {
+    let answers = [q1.value, q2.value, q3.value];
+    let counts = {dry:0, normal:0, combo:0, oily:0};
+
+    answers.forEach(a => counts[a]++);
+    let skinType = Object.keys(counts).reduce((a,b) => counts[a] > counts[b] ? a : b);
+
+    let typeText = {
+        dry: "Құрғақ тері",
+        normal: "Қалыпты тері",
+        combo: "Аралас тері",
+        oily: "Майлы тері"
+    };
+
+    const input = document.getElementById('photoInput');
+    const preview = document.getElementById('preview');
+    const resultDiv = document.getElementById('result');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressBar = document.getElementById('progressBar');
+
+    // Показать превью
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = '<img src="'+e.target.result+'">';
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+
+    // Скрыть результат и показать прогресс
+    resultDiv.style.opacity = 0;
+    progressContainer.style.display = "block";
+    progressBar.style.width = "0%";
+    progressBar.innerText = "0%";
+
+    let progress = 0;
+    let interval = setInterval(() => {
+        progress += Math.floor(Math.random() * 10) + 5; // случайное увеличение
+        if(progress >= 100) progress = 100;
+        progressBar.style.width = progress + "%";
+        progressBar.innerText = progress + "%";
+        if(progress >= 100){
+            clearInterval(interval);
+            progressContainer.style.display = "none";
+            resultDiv.innerHTML = `
+                <h3>Диагностика нәтижесі</h3>
+                <p><strong>Тері түрі:</strong> ${typeText[skinType]}</p>
+                <p><strong>Ұсыныстар:</strong></p>
+                <ul>
+                    <li>Таңертең және кешкі жұмсақ тазалау</li>
+                    <li>Тері түріне сәйкес сыворотка</li>
+                    <li>Күнделікті SPF бар крем</li>
+                    <li>Түнгі қалпына келтіретін крем</li>
+                </ul>
+            `;
+            resultDiv.style.opacity = 1;
+        }
+    }, 300);
+}
+</script>
+
+</body>
+</html>
